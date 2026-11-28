@@ -1,0 +1,6 @@
+{
+  "name": "OCOR — Our City, Our Responsibility",
+  "description": "Civic issue reporting, live urban mapping, AI photo triage, and municipal ward dispatch platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
