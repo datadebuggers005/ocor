@@ -27,15 +27,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
 
-      - name: Run TypeScript & ESLint checks
+      - name: Run strict TypeScript lint checks
         run: npm run lint
 
-      - name: Run automated tests
+      - name: Run automated unit tests
         run: npm test
 
       - name: Configure Pages
@@ -43,8 +47,8 @@ jobs:
 
       - name: Build static bundle for GitHub Pages
         env:
-          # Set VITE_API_BASE_URL in GitHub Repository Secrets to connect the static frontend
-          # to your CORS-enabled proxy or backend URL (for example your AI Studio Shared App URL).
+          # Set VITE_API_BASE_URL in GitHub Repository Secrets to your CORS-enabled backend URL
+          # (for example: https://better-urban-production.up.railway.app)
           VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
         run: npm run build

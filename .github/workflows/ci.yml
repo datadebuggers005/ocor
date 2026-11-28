@@ -8,7 +8,7 @@ on:
 
 jobs:
   verify:
-    name: Typecheck, ESLint, Test & Build
+    name: Typecheck, Lint, Test & Build
     runs-on: ubuntu-latest
 
     steps:
@@ -19,12 +19,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
 
-      - name: Run TypeScript & ESLint checks
+      - name: Run strict TypeScript lint checks
         run: npm run lint
 
       - name: Run automated unit tests
