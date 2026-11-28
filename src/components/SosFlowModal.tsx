@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   Check,
   CheckCircle2,
-  MapPin,
   Phone,
   Plus,
   ShieldAlert,

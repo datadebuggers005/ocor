@@ -181,10 +181,14 @@ export function IncidentDetailDrawer({
         {/* Header (Track Status · #OC-XXXX) */}
         <div className="flex items-center justify-between gap-4 border-b border-[#8293A3]/30 bg-white px-6 py-4">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs text-[#5B6B7A]">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#5B6B7A]">
               <span className="font-display text-sm font-bold text-[#0D1D2A]">Track Status</span>
               <span aria-hidden="true">·</span>
               <span className="font-mono font-bold text-[#1976D2] tabular-nums">{detail.code}</span>
+              <span aria-hidden="true">·</span>
+              <span>{category?.name || detail.categoryId}</span>
+              <span aria-hidden="true">·</span>
+              <span>{city?.name || detail.cityId}</span>
             </div>
             <h2 className="mt-1 font-display text-lg font-bold text-[#0D1D2A] leading-snug truncate">
               {detail.title}

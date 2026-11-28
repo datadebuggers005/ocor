@@ -15,6 +15,19 @@ import type {
 
 const TOKEN_STORAGE_KEY = 'ocor_auth_token';
 
+export function buildApiUrl(path: string, baseOverride?: string): string {
+  const rawBase =
+    baseOverride ??
+    (typeof import.meta !== 'undefined' && import.meta.env
+      ? (import.meta.env.VITE_API_BASE_URL as string | undefined)
+      : '') ??
+    '';
+  const cleanBase = rawBase.trim().replace(/\/+$/, '');
+  if (!cleanBase) return path;
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${cleanBase}${cleanPath}`;
+}
+
 export function getStoredToken(): string | null {
   try {
     return localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -61,7 +74,7 @@ async function request<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(path, { ...rest, headers });
+  const res = await fetch(buildApiUrl(path), { ...rest, headers });
   const text = await res.text();
   let data: unknown = null;
   try {

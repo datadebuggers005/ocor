@@ -1,4 +1,5 @@
 import { Bell, Camera, Home, ShieldAlert, User as UserIcon } from 'lucide-react';
+import { BRAND_LOGO_URL } from '../lib/constants';
 import type { City, UserProfile } from '../types/ocor';
 
 export type AppTab = 'home' | 'report' | 'updates' | 'volunteer' | 'profile';
@@ -49,9 +50,11 @@ export function TopNav({
               onClick={() => onSelectTab('home')}
               className="flex items-center gap-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1976D2] rounded-lg"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1976D2] text-xs font-extrabold tracking-tight text-[#F5A623] shrink-0">
-                OC
-              </span>
+              <img
+                src={BRAND_LOGO_URL}
+                alt="Our City logo"
+                className="h-9 w-9 rounded-full object-cover border border-[#8293A3]/40 bg-white shrink-0"
+              />
               <span className="hidden sm:inline font-display text-base font-bold text-[#1976D2] whitespace-nowrap">
                 Our City
               </span>

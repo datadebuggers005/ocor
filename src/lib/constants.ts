@@ -172,13 +172,22 @@ export function formatDateTime(isoString?: string | null): string {
   return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 }
 
+export const BRAND_LOGO_URL = `${
+  (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/'
+}assets/aistudio/WhatsApp_Image_2026-11-26_at_4.22.00_PM__1__47dfd795.jpeg`;
+
 export function resolvePhotoUrl(url?: string | null): string | null {
   if (!url) return null;
   if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
     return url;
   }
-  if (url.startsWith('/')) return url;
-  return `/${url}`;
+  const apiBase =
+    (typeof import.meta !== 'undefined' && import.meta.env
+      ? (import.meta.env.VITE_API_BASE_URL as string | undefined)
+      : '') || '';
+  const cleanBase = apiBase.trim().replace(/\/+$/, '');
+  const normalized = url.startsWith('/') ? url : `/${url}`;
+  return cleanBase ? `${cleanBase}${normalized}` : normalized;
 }
 
 const CONTACTS_KEY = 'ocor_close_contacts';

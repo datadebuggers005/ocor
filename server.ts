@@ -10,10 +10,42 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const UPSTREAM_HOST = 'better-urban-production.up.railway.app';
+function resolveUpstreamHost(rawUrl?: string): string {
+  const value = (rawUrl || 'https://better-urban-production.up.railway.app').trim();
+  try {
+    return new URL(value.startsWith('http') ? value : `https://${value}`).hostname;
+  } catch {
+    return 'better-urban-production.up.railway.app';
+  }
+}
+
+const UPSTREAM_HOST = resolveUpstreamHost(process.env.OCOR_BACKEND_URL);
 const PORT = Number(process.env.PORT || 3000);
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGIN || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+function applyCorsHeaders(req: express.Request, res: express.Response): boolean {
+  const origin = req.headers.origin;
+  if (!origin || ALLOWED_ORIGINS.length === 0) return false;
+  if (ALLOWED_ORIGINS.includes('*') || ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,PUT,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization,Content-Type');
+    return true;
+  }
+  return false;
+}
 
 function proxyToUpstream(req: express.Request, res: express.Response) {
+  applyCorsHeaders(req, res);
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return;
+  }
+
   const headers: Record<string, string | string[]> = {};
   for (const [key, value] of Object.entries(req.headers)) {
     if (!value) continue;
@@ -37,7 +69,11 @@ function proxyToUpstream(req: express.Request, res: express.Response) {
     const status = upstreamRes.statusCode || 502;
     const resHeaders: Record<string, string | string[]> = {};
     for (const [k, v] of Object.entries(upstreamRes.headers)) {
-      if (v !== undefined && k.toLowerCase() !== 'transfer-encoding') {
+      if (
+        v !== undefined &&
+        k.toLowerCase() !== 'transfer-encoding' &&
+        !k.toLowerCase().startsWith('access-control-')
+      ) {
         resHeaders[k] = v;
       }
     }
@@ -60,11 +96,12 @@ function proxyToUpstream(req: express.Request, res: express.Response) {
 async function startServer() {
   const app = express();
 
-  // Proxy /api and /uploads directly to the Railway OCOR backend (avoids browser CORS blocks)
+  // Proxy /api and /uploads directly to the OCOR backend (avoids browser CORS blocks)
   app.use('/api', proxyToUpstream);
   app.use('/uploads', proxyToUpstream);
 
-  app.get('/local-health', (_req, res) => {
+  app.get('/local-health', (req, res) => {
+    applyCorsHeaders(req, res);
     res.json({ ok: true, upstream: UPSTREAM_HOST });
   });
 
@@ -94,7 +131,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`OCOR server listening on http://0.0.0.0:${PORT}`);
+    console.log(`OCOR server listening on http://0.0.0.0:${PORT} -> upstream ${UPSTREAM_HOST}`);
   });
 }
 

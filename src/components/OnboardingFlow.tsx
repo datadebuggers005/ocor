@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Crosshair, MapPin, Phone, Search, ShieldCheck, Users } from 'lucide-react';
 import { ApiError, ocorApi } from '../lib/api';
-import { CITY_DESK_META } from '../lib/constants';
+import { BRAND_LOGO_URL, CITY_DESK_META } from '../lib/constants';
 import type { City, UserProfile } from '../types/ocor';
 
 type FlowStep = 'slide1' | 'slide2' | 'slide3' | 'auth' | 'city';
@@ -128,9 +128,11 @@ export function OnboardingFlow({
                 <ArrowLeft className="h-5 w-5" />
               </button>
             )}
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1976D2] text-xs font-extrabold text-[#F5A623]">
-              OC
-            </span>
+            <img
+              src={BRAND_LOGO_URL}
+              alt="Our City emblem"
+              className="h-10 w-10 rounded-full object-cover border border-[#8293A3]/40 bg-white shrink-0"
+            />
             <div>
               <div className="font-display text-lg font-semibold leading-tight text-[#1976D2]">
                 Our City
