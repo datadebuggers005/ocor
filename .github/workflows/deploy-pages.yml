@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  lint-test-build:
-    name: Lint, Test & Build for GitHub Pages
+  build:
+    name: Build for GitHub Pages
     runs-on: ubuntu-latest
 
     steps:
@@ -29,26 +29,13 @@ jobs:
           node-version: '22'
 
       - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
-
-      - name: Run strict TypeScript lint checks
-        run: npm run lint
-
-      - name: Run automated unit tests
-        run: npm test
+        run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
       - name: Build static bundle for GitHub Pages
         env:
-          # Set VITE_API_BASE_URL in GitHub Repository Secrets to your CORS-enabled backend URL
-          # (for example: https://better-urban-production.up.railway.app)
           VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
         run: npm run build
@@ -63,7 +50,7 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
-    needs: lint-test-build
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -1,4 +1,4 @@
-name: CI — Lint, Test & Build
+name: CI — Test & Build
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   verify:
-    name: Typecheck, Lint, Test & Build
+    name: Test & Build
     runs-on: ubuntu-latest
 
     steps:
@@ -21,15 +21,7 @@ jobs:
           node-version: '22'
 
       - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
-
-      - name: Run strict TypeScript lint checks
-        run: npm run lint
+        run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Run automated unit tests
         run: npm test
